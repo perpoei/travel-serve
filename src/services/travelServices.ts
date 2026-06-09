@@ -12,12 +12,11 @@ class TravelService {
 
     initLLM() {
         const provider = process.env.MODEL_PROVIDER;
-        console.log('Initializing LLM with provider:', provider);
 
         let apikey, baseURL, model;
         if (provider === 'LONGCAT') {
             apikey = process.env.LONGCAT_API_KEY;
-            baseURL = process.env.LONGCAT_BASE_URL + '/chat/completions';
+            baseURL = process.env.LONGCAT_BASE_URL;
             model = process.env.LONGCAT_MODEL;
         } else {
             throw new Error('Unsupported MODEL_PROVIDER: ' + provider);
@@ -31,8 +30,6 @@ class TravelService {
             temperature: 0.9, /** 输出间隔 */
             streaming: true, /** 开启流式输出 */
         });
-
-        console.log('LLM initialized successfully', this.llm);
     }
 
 
@@ -47,12 +44,32 @@ class TravelService {
         try {
             /** 调用llm，获取旅行推荐结果 */
             const response = await this.llm?.invoke(prompts);
-            console.log('LLM response', response);
+
+            /** 解析大模型返回的结果 */
+            const fullResponse = response?.content || ""
+
+            if (typeof fullResponse === 'string') {
+                try {
+                    const jsonMatch = fullResponse.match(/```json\n([\s\S]*?)\n```/) ||
+                        fullResponse.match(/```\n([\s\S]*?)\n```/) ||
+                        fullResponse.match(/\{[\s\S]*\}/);
+
+                    /** 解析JSON数据 */
+                    const resData = JSON.parse(jsonMatch ? jsonMatch[1] : fullResponse);
+                    return resData;
+                } catch (err) {
+                    return {
+                        success: false,
+                        error: 'JSON解析失败，可能是模型输出格式不正确: ',
+                        rowResponse: err instanceof Error ? err.message : '未知错误',
+                    }
+                }
+            }
+
         } catch (err) {
-            console.error('Error generating travel recommendation:', err);
             return {
                 success: false,
-                error: '生成旅行推荐失败'
+                error: err instanceof Error ? err.message : '未知错误'
             }
         }
 
@@ -62,7 +79,6 @@ class TravelService {
     getTravelPrompt(city: string, budget: number, days: number): HumanMessage[] {
         return [
             new HumanMessage(`你是一个专业的旅游规划师，擅长根据用户的需求生成详细的旅行行程。
-
 请根据以下信息为用户生成一份详细的旅游规划：
 - 目的地城市：${city}
 - 预算：${budget}元
