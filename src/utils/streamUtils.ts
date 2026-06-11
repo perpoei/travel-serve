@@ -2,6 +2,14 @@
 
 import express from 'express';
 
+type ChatcompleteRes = 
+  | { success: true; reply: string; error?: never }
+  | { success: false; error: string; reply?: never };
+
+type StreamDataReq = 
+  | { type: 'chunk'; content: string }
+  | { type: 'complete'; data: ChatcompleteRes }
+
 export const createStreamResponse = (res: express.Response) => {
     /** 设置响应头 */
     res.setHeader('Content-Type', 'text/event-stream'); // 设置为 SSE 类型
@@ -9,7 +17,7 @@ export const createStreamResponse = (res: express.Response) => {
     res.setHeader('Connection', 'keep-alive'); // 保持长连接，允许持续发送数据
 
     return {
-        send: (data: string) => {
+        send: (data: StreamDataReq) => {
             try {
                 /** json字符串,直接输出 */
                 res.write(`data: ${JSON.stringify(data)}\n\n`); // 按照 SSE 格式发送数据   

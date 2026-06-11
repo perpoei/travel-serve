@@ -14,11 +14,13 @@
   "dependencies": {
     "@langchain/core": "^1.1.48",
     "@langchain/openai": "^1.4.7",
+    "cors": "^2.8.6",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "nodemon": "^3.1.14"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6"
   }
 }

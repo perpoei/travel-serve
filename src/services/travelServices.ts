@@ -1,6 +1,10 @@
 import { ChatOpenAI } from '@langchain/openai';
-import { HumanMessage } from '@langchain/core/messages';
+import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import 'dotenv/config';
+
+type ChatcompleteRes = 
+  | { success: true; reply: string; error?: never }
+  | { success: false; error: string; reply?: never };
 
 class TravelService {
     llm: ChatOpenAI | null;
@@ -137,6 +141,49 @@ class TravelService {
 
 请确保JSON格式正确，可以被解析。`)
         ]
+    }
+
+    /** 流式对话 */
+    async chat(message: string, streamCallback: Function): Promise<ChatcompleteRes> {
+        /** 组装参数 */
+        const messages = [
+            new SystemMessage('you are a friendly guy, try to use Chinese ask questions, thank you'),
+            new HumanMessage(message)
+        ]
+        
+        try {
+             /** stream: 流式输出  invoke: 全部输出 */
+        /** 调用大模型获取流式响应 */
+        const stream = await this.llm?.stream(messages)
+
+        let fullResponse = ''
+
+        if (stream) {
+            for await (const chunk of stream) {
+               const content = chunk.content as string || '' 
+               if(content.trim() === '') {
+                    continue
+                }
+                fullResponse += content
+
+                /** 调用 */
+                if(streamCallback) {
+                    streamCallback(content)
+                }
+            }
+        }
+
+        return {
+            success: true,
+            reply: fullResponse
+        }
+        } catch(err) {
+            return {
+                success: false,
+                error: err instanceof Error ? err.message : '未知错误'
+            }
+        }
+
     }
 }
 

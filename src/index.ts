@@ -1,10 +1,12 @@
 import express from 'express'
 import travelRouter from './routes/travel.ts'
 import 'dotenv/config';
+import cors from 'cors'
 
 const app = express();
 const port = process.env.PORT;
 
+// app.use(cors()) //后端解决跨域
 app.use(express.json()) // 解析 JSON 请求体
 app.use(express.urlencoded({ extended: true })) // 解析 URL-encoded 请求体
 

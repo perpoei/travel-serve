@@ -17,7 +17,7 @@ router.post('/recommend', async (req, res) => {
     return res.json(result)
 });
 
-router.post('/chat', (req, res) => {
+router.post('/chat', async (req, res) => {
     const { message } = req.body;
     if (!message) {
         return res.status(400).json({
@@ -27,11 +27,15 @@ router.post('/chat', (req, res) => {
     }
 
     /** 对sse流式接口返回进行处理 */
-    createStreamResponse(res);
-    return res.json({
-        msg: '聊天接口',
-        timeStamp: new Date().toISOString()
-    })
+    const stream = createStreamResponse(res);
+
+    /** 调用大模型获取流式响应 */
+    const result = await travelService.chat(message, (chunk: string) => 
+        stream.send({type: 'chunk', content: chunk}))
+
+    /** 大模型结束后使用type complete进行标识 */
+    stream.send({type: 'complete', data: result})
+    stream.end();
 });
 
 export default router;
