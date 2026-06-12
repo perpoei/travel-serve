@@ -1,13 +1,13 @@
-import { ChatOpenAI } from '@langchain/openai';
-import { HumanMessage, SystemMessage } from '@langchain/core/messages';
-import 'dotenv/config';
+const { ChatOpenAI } = require('@langchain/openai');
+const { HumanMessage, SystemMessage } = require('@langchain/core/messages');
+require('dotenv/config');
 
 type ChatcompleteRes = 
   | { success: true; reply: string; error?: never }
   | { success: false; error: string; reply?: never };
 
 class TravelService {
-    llm: ChatOpenAI | null;
+    llm: any;
     constructor() {
         this.llm = null;
         // 初始化服务，例如连接数据库、加载模型等
@@ -80,7 +80,7 @@ class TravelService {
     }
 
     /** 提示词 */
-    getTravelPrompt(city: string, budget: number, days: number): HumanMessage[] {
+    getTravelPrompt(city: string, budget: number, days: number): any[] {
         return [
             new HumanMessage(`你是一个专业的旅游规划师，擅长根据用户的需求生成详细的旅行行程。
 请根据以下信息为用户生成一份详细的旅游规划：
@@ -187,4 +187,4 @@ class TravelService {
     }
 }
 
-export default new TravelService();
+export = new TravelService();

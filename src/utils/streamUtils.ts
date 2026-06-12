@@ -1,16 +1,14 @@
 /** 流式输出处理 */
 
-import express from 'express';
-
-type ChatcompleteRes = 
+type ChatcompleteRes =
   | { success: true; reply: string; error?: never }
   | { success: false; error: string; reply?: never };
 
-type StreamDataReq = 
+type StreamDataReq =
   | { type: 'chunk'; content: string }
   | { type: 'complete'; data: ChatcompleteRes }
 
-export const createStreamResponse = (res: express.Response) => {
+const createStreamResponse = (res: any) => {
     /** 设置响应头 */
     res.setHeader('Content-Type', 'text/event-stream'); // 设置为 SSE 类型
     res.setHeader('Cache-Control', 'no-cache'); // 禁止缓存，确保客户端每次都能接收到最新数据
@@ -44,3 +42,5 @@ export const createStreamResponse = (res: express.Response) => {
             
     }
 }
+
+export = { createStreamResponse };

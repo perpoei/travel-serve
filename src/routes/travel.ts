@@ -1,10 +1,10 @@
-import express from 'express';
-import travelService from '../services/travelServices.ts';
-import { createStreamResponse } from '../utils/streamUtils.ts';
+const express = require('express');
+const travelService = require('../services/travelServices');
+const { createStreamResponse } = require('../utils/streamUtils');
 
 const router = express.Router();
 
-router.post('/recommend', async (req, res) => {
+router.post('/recommend', async (req: any, res: any) => {
     const { city, budget, days } = req.body;
     if (!city || !budget || !days) {
         return res.status(400).json({ 
@@ -17,7 +17,7 @@ router.post('/recommend', async (req, res) => {
     return res.json(result)
 });
 
-router.post('/chat', async (req, res) => {
+router.post('/chat', async (req: any, res: any) => {
     const { message } = req.body;
     if (!message) {
         return res.status(400).json({
@@ -38,4 +38,4 @@ router.post('/chat', async (req, res) => {
     stream.end();
 });
 
-export default router;
+export = router;

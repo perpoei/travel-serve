@@ -1,7 +1,7 @@
-import express from 'express'
-import travelRouter from './routes/travel.ts'
-import 'dotenv/config';
-import cors from 'cors'
+const express = require('express');
+const travelRouter = require('./routes/travel');
+require('dotenv/config');
+const cors = require('cors');
 
 const app = express();
 const port = process.env.PORT;
