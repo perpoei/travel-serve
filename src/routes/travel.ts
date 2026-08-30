@@ -18,11 +18,12 @@ router.post('/recommend', async (req: any, res: any) => {
 });
 
 router.post('/chat', async (req: any, res: any) => {
-    const { message } = req.body;
-    if (!message) {
+    const { message, sessionId } = req.body;
+    if (!message || !sessionId) {
+        const params = ['message', 'sessionId'];
         return res.status(400).json({
             success: false,
-            error: '缺少必要的参数: message'
+            error: `缺少必要的参数: ${!message ? params[0] : params[1]}$`
         });
     }
 

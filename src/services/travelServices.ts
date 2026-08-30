@@ -1,5 +1,6 @@
+import { BaseMessage } from "@langchain/core/messages";
 const { ChatOpenAI } = require('@langchain/openai');
-const { HumanMessage, SystemMessage } = require('@langchain/core/messages');
+const { HumanMessage, SystemMessage, AIMessage } = require('@langchain/core/messages');
 require('dotenv/config');
 
 type ChatcompleteRes = 
@@ -8,6 +9,7 @@ type ChatcompleteRes =
 
 class TravelService {
     llm: any;
+    private sessionHistories: Map<string, BaseMessage[]> = new Map();
     constructor() {
         this.llm = null;
         // 初始化服务，例如连接数据库、加载模型等
@@ -144,11 +146,23 @@ class TravelService {
     }
 
     /** 流式对话 */
-    async chat(message: string, streamCallback: Function): Promise<ChatcompleteRes> {
-        /** 组装参数 */
+    async chat(message: string, streamCallback: Function, sessionId: string): Promise<ChatcompleteRes> {
+        /** 获取或初始化该会话历史 */
+        if (!this.sessionHistories.has(sessionId)) {
+            this.sessionHistories.set(sessionId, []);
+        }
+
+        const history = this.sessionHistories.get(sessionId) ?? [];
+        this.sessionHistories.set(sessionId, history);
+
+        /** 追加用户信息 */
+        history.push(new HumanMessage(message));
+
+        /** 组装参数, 组装完整消息， systemMessage + 历史消息 */
         const messages = [
             new SystemMessage('you are a friendly guy, try to use Chinese ask questions, thank you'),
-            new HumanMessage(message)
+            ...history
+            // new HumanMessage(message)
         ]
         
         try {
@@ -172,6 +186,9 @@ class TravelService {
                 }
             }
         }
+
+        /** 追加AI回复到历史 */
+        history.push(new AIMessage(fullResponse));
 
         return {
             success: true,
